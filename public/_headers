@@ -6,6 +6,8 @@
   Content-Type: application/json
 /j/*
   X-Robots-Tag: noindex
+/J/*
+  X-Robots-Tag: noindex
 /plan/*
   X-Robots-Tag: noindex
 /t/*
