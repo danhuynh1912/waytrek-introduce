@@ -10,7 +10,8 @@
     "test:plan": "deno test --allow-read=. tests/plan/",
     "preview": "vite preview",
     "test:site": "deno test --allow-read=. tests/site/",
-    "test:i18n": "deno test --allow-read=. tests/i18n/"
+    "test:i18n": "deno test --allow-read=. tests/i18n/",
+    "test:model": "deno test --allow-read=.,../way_trek/test/fixtures tests/model/"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.110.7",

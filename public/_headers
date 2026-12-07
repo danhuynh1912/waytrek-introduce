@@ -8,6 +8,12 @@
   X-Robots-Tag: noindex
 /J/*
   X-Robots-Tag: noindex
+/M/*
+  X-Robots-Tag: noindex
+/m/*
+  X-Robots-Tag: noindex
+/ar/*
+  X-Robots-Tag: noindex
 /plan/*
   X-Robots-Tag: noindex
 /t/*

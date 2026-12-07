@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soi mô hình · WayTrek</title>
+<meta name="robots" content="noindex">
+<!--
+  Camera soi mô hình núi in 3D trên web (WayTrek spec/70 §5.6, §11) — cho Android và
+  máy chưa cài app. Trang TĨNH (như /J/TCN0509, cùng cách vẽ) để three.js + MindAR
+  không vào bundle của waytrek.site; trang /M/<MÃ> dẫn sang đây.
+
+  Đọc gói v1 (bộ dựng `way_trek/scripts/trail_model/` là chủ định dạng):
+  track THEO ĐOẠN (không nối hai đoạn rời), chỉ VẼ tới `summit_seg_end`, giờ phát lại
+  từ `timeline` (giây tương đối), nhãn POI hiện theo `label_reveal`. Lớp cá nhân (tên,
+  giờ thật, ảnh) chỉ tới từ Edge Function `model-package` khi chủ mô hình bật.
+  Ảnh mốc: `targets.mind` trong gói nếu có, không thì biên dịch từ `strip.png` ngay
+  trên máy (một lần, giữ trong Cache Storage).
+
+  ?code=<MÃ>   mô hình thật · ?pkg=/đường/dẫn/   gói cùng nguồn (thử trên máy)
+  #demo        xem trước không camera, trên núi ảo · ?ghost=1  bật nút "Núi ảo"
+-->
+<style>
+  :root { --bg: #0A0A0A; --text: #F7F7F7; --text2: rgba(247,247,247,.7); --lime: #BDFE2E; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--text); font: 400 15px/1.45 'Inter Tight', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #ar { position: fixed; inset: 0; background: #000; }
+  .hud { position: absolute; left: 0; right: 0; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); z-index: 20; pointer-events: none; }
+  .top { top: max(14px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .bot { bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 10px; justify-content: center; }
+  .rb { pointer-events: auto; width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(10,10,10,.6); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .pill { pointer-events: auto; height: 48px; padding: 0 18px; border-radius: 24px; border: 0; background: rgba(10,10,10,.62); color: #fff; font: 600 15px 'Inter Tight', system-ui, sans-serif; white-space: nowrap; transition: background .2s ease-in-out, color .2s ease-in-out; }
+  .pill.on { background: var(--text); color: var(--bg); }
+  .pill[hidden] { display: none; }
+  #title { font-weight: 600; background: rgba(10,10,10,.6); padding: 8px 12px; border-radius: 16px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; color: #fff; text-align: center; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.6); transition: opacity .3s ease-in-out; pointer-events: none; width: 80vw; }
+  #hint i { display: block; width: 220px; height: 54px; margin: 0 auto 12px; border: 2px solid rgba(255,255,255,.85); border-radius: 10px; }
+  #clock { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 54px); transform: translateX(-50%); z-index: 20; pointer-events: none; font: 700 15px 'Chakra Petch', system-ui, sans-serif; background: rgba(10,10,10,.6); padding: 8px 12px; border-radius: 16px; opacity: 0; transition: opacity .3s ease-in-out; white-space: nowrap; }
+  #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 30; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s ease-in-out; }
+  #viewer.on { opacity: 1; pointer-events: auto; }
+  #viewer img { max-width: 100%; max-height: 82vh; border-radius: 8px; }
+  #viewer .rb { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; }
+  .mindar-ui-overlay { display: none !important; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js","mindar-image":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js"}}</script>
+</head>
+<body>
+<section id="ar" aria-label="Soi mô hình">
+  <div class="hud top">
+    <button class="rb" id="close" aria-label="Thoát"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span id="title"></span>
+    <span style="width:44px"></span>
+  </div>
+  <span id="clock"></span>
+  <div id="hint"><i></i><span id="hintText">Đang tải mô hình…</span></div>
+  <div class="hud bot">
+    <button class="pill" id="go">Bật camera</button>
+    <button class="pill" id="play" hidden>Phát lại</button>
+    <button class="pill" id="ghost" hidden>Núi ảo</button>
+  </div>
+</section>
+<div id="viewer"><button class="rb" id="vclose" aria-label="Đóng ảnh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img id="vimg" alt=""></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const SUPABASE_URL = 'https://xgucqsejhvjkbeyomtqf.supabase.co';
+// Khoá anon CÔNG KHAI (cùng giá trị `src/shared/config.ts`).
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhndWNxc2VqaHZqa2JleW9tdHFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNjMxMTYsImV4cCI6MjA5ODYzOTExNn0.Zgsx7vP8X_goFIyDZP4_QvoJrZqq3TySEfegLo-vxmI';
+const CODE_RE = /^[0-9A-HJKMNP-TV-Z]{8}$/;
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const code = (q.get('code') || '').trim().toUpperCase();
+const hint = t => { $('hintText').textContent = t; $('hint').style.opacity = 1; };
+
+async function getJson(url, init = {}) {
+  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 20000);
+  try { const r = await fetch(url, { ...init, signal: ctrl.signal }); return { status: r.status, body: await r.json().catch(() => null) }; }
+  finally { clearTimeout(tm); }
+}
+const fileOf = (base, name) => (base.endsWith('/') ? base : base + '/') + name;
+
+// ---------- nạp gói + lớp cá nhân ----------
+async function loadModel() {
+  const local = q.get('pkg');
+  if (local && local.startsWith('/') && !local.startsWith('//')) return { base: local, personal: {} };
+  if (!CODE_RE.test(code)) throw new Error('Mã mô hình không đúng.');
+  const fn = await getJson(`${SUPABASE_URL}/functions/v1/model-package?code=${code}`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
+  if (fn.status === 404) throw new Error('Không tìm thấy mô hình này.');
+  if (fn.status !== 200 || !fn.body) throw new Error('Không tải được mô hình.');
+  if (fn.body.status === 'building') throw new Error('Mô hình đang được dựng.');
+  if (fn.body.status !== 'ready' || !fn.body.package_url) throw new Error('Mô hình này không còn hiển thị.');
+  return { base: fn.body.package_url, personal: fn.body };
+}
+
+let M, P, BASE;
+try {
+  ({ base: BASE, personal: P } = await loadModel());
+  const r = await getJson(fileOf(BASE, 'model.json'));
+  if (r.status !== 200 || !r.body || r.body.version !== 1) throw new Error('Gói mô hình hỏng.');
+  M = r.body;
+} catch (e) {
+  console.error('WayTrek soi mô hình:', e);
+  hint(e.message || 'Không tải được mô hình.'); $('go').hidden = true;
+}
+if (M) {
+  $('title').textContent = M.trail || 'Mô hình WayTrek';
+  document.title = `${M.trail || 'Mô hình'} · Soi mô hình · WayTrek`;
+  hint('Soi vào dải chữ trên đế');
+  if (q.get('ghost') === '1' || location.hash === '#demo') $('ghost').hidden = false;
+}
+
+// ---------- toạ độ ----------
+// Dải chữ = ảnh mốc. MindAR đặt gốc ở tâm ảnh, bề ngang ảnh = 1 đơn vị, y theo chiều lên
+// của ảnh (= phía sau đế), z ra khỏi mặt in ⇒ 1 mm = 1/LW. Cùng quy ước bản in thử.
+const L = M?.ledge, LW = L ? L.x1 - L.x0 : 1, LCX = L ? (L.x0 + L.x1) / 2 : 0, LCY = L ? (L.y0 + L.y1) / 2 : 0, ZP = M ? M.base.h + .3 : 0;
+const V = (x, y, z) => new THREE.Vector3((x - LCX) / LW, (y - LCY) / LW, (z - ZP) / LW);
+// Toạ độ thật → mm (cùng công thức `ModelTerrain` của app / `geo.py` của bộ dựng).
+const mercY = lat => { const r = lat * Math.PI / 180; return Math.log(Math.tan(r) + 1 / Math.cos(r)); };
+function surfaceAt(x, y) {
+  const T = M.terrain, n = T.heightmap.n, z = T.heightmap.z;
+  const fi = Math.min(n, Math.max(0, (x - T.x0) / T.size * n)), fj = Math.min(n, Math.max(0, (y - T.y0) / T.size * n));
+  const i = Math.min(Math.floor(fi), n - 1), j = Math.min(Math.floor(fj), n - 1), a = fi - i, b = fj - j, h = (ii, jj) => z[jj * (n + 1) + ii];
+  return h(i, j) * (1 - a) * (1 - b) + h(i + 1, j) * a * (1 - b) + h(i, j + 1) * (1 - a) * b + h(i + 1, j + 1) * a * b;
+}
+function project(lat, lng) {
+  const T = M.terrain, k = 256 * 156543.03392 * Math.cos(T.center[1] * Math.PI / 180) / T.halfM;
+  const u = (lng - T.center[0]) / 360 * k, v = (mercY(lat) - mercY(T.center[1])) / (2 * Math.PI) * k;
+  if (Math.abs(u) > 1 || Math.abs(v) > 1) return null;
+  const x = T.x0 + (u + 1) / 2 * T.size, y = T.y0 + (v + 1) / 2 * T.size;
+  return { x, y, z: surfaceAt(x, y) };
+}
+const PHOTOS = (P?.photos || []).map(p => ({ ...p, at: project(p.lat, p.lng) })).filter(p => p.at);
+const fmtNum = (n, d = 1) => n.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+const startMs = P?.start_at ? Date.parse(P.start_at) : NaN;
+function clockText(seconds, km) {
+  const dist = `${fmtNum(km)} km`;
+  if (seconds == null) return dist;
+  if (Number.isFinite(startMs)) {   // giờ thật chỉ khi chủ bật hiện tên (lớp cá nhân)
+    const d = new Date(startMs + seconds * 1000 + 7 * 3600e3), p2 = v => String(v).padStart(2, '0');
+    return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} · ${dist}`;
+  }
+  return `giờ thứ ${Math.floor(seconds / 3600) + 1} · ${dist}`;
+}
+const viewer = src => { $('vimg').src = src; $('viewer').classList.add('on'); };
+$('vclose').onclick = () => $('viewer').classList.remove('on');
+
+// ---------- nội dung vẽ ----------
+let ghostMesh = null, playing = false, t0 = 0;
+function buildContent(g) {
+  // 1) vật che: mặt núi đã in + hộp đế, chỉ ghi chiều sâu ⇒ track sau sườn núi bị núi thật che
+  const T = M.terrain, n = T.heightmap.n, pos = [], idx = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = T.x0 + i / n * T.size, y = T.y0 + j / n * T.size; pos.push(...V(x, y, T.heightmap.z[j * (n + 1) + i]).toArray()); }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, b, d, a, d, c); }
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setIndex(idx); tg.computeVertexNormals();
+  const occ = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ colorWrite: false })); occ.renderOrder = 0; g.add(occ);
+  const baseOcc = new THREE.Mesh(new THREE.BoxGeometry(M.base.w / LW, M.base.d / LW, M.base.h / LW), new THREE.MeshBasicMaterial({ colorWrite: false }));
+  baseOcc.position.copy(V(M.base.w / 2, M.base.d / 2, M.base.h / 2)); baseOcc.renderOrder = 0; g.add(baseOcc);
+  ghostMesh = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: 0xEDEBE4, transparent: true, opacity: .92 }));
+  ghostMesh.visible = false; ghostMesh.renderOrder = 1; g.add(ghostMesh);
+  g.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(-.5, .8, 1); g.add(dl);
+  // 2) track phát sáng THEO ĐOẠN, chỉ tới đỉnh (đường xuống trùng đường lên thì không vẽ lại)
+  const lime = new THREE.MeshBasicMaterial({ color: 0xBDFE2E, toneMapped: false });
+  const glow = new THREE.MeshBasicMaterial({ color: 0xBDFE2E, transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const drawUntil = Number.isInteger(M.summit_seg_end) ? M.summit_seg_end : M.track.length;
+  const segs = M.track.map(seg => seg.map(([x, y, z]) => V(x, y, z + .6)));
+  segs.forEach((pts, si) => {
+    if (pts.length < 2 || si >= drawUntil) return;
+    const c = new THREE.CatmullRomCurve3(pts);
+    const core = new THREE.Mesh(new THREE.TubeGeometry(c, pts.length * 4, .42 / LW, 8), lime); core.renderOrder = 2; g.add(core);
+    const halo = new THREE.Mesh(new THREE.TubeGeometry(c, pts.length * 4, 1.0 / LW, 8), glow); halo.renderOrder = 3; g.add(halo);
+  });
+  // 3) POI: chấm + nhãn (hiện khi phát lại đi qua, hoặc chạm)
+  const label = (text, sub, color = '#F7F7F7') => { const cv = document.createElement('canvas'), s = 4; cv.width = 300 * s; cv.height = 76 * s; const x = cv.getContext('2d'); x.scale(s, s);
+    x.fillStyle = 'rgba(10,10,10,.78)'; x.beginPath(); x.roundRect(0, sub ? 0 : 8, 300, sub ? 76 : 60, 18); x.fill(); x.fillStyle = color;
+    if (sub) { x.font = '600 26px "Inter Tight", sans-serif'; x.fillText(text, 18, 34); x.fillStyle = 'rgba(247,247,247,.65)'; x.font = '500 20px "Inter Tight", sans-serif'; x.fillText(sub, 18, 62); }
+    else { x.font = '600 30px "Inter Tight", sans-serif'; x.fillText(text, 20, 48); }
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, toneMapped: false })); sp.scale.set(24 / LW, 6.1 / LW, 1); sp.renderOrder = 5; return sp; };
+  const white = new THREE.MeshBasicMaterial({ color: 0xF7F7F7 });
+  const poiMarks = (M.pois || []).map((p, i) => { const d = new THREE.Mesh(new THREE.SphereGeometry(1.1 / LW, 14, 10), white); d.position.copy(V(p.x, p.y, p.z + 1)); d.renderOrder = 2; g.add(d);
+    const l = label(p.name, p.cat); l.position.copy(V(p.x, p.y, p.z + 4)); l.center.set(.5, 0); l.material.opacity = 0; l.material.transparent = true; g.add(l);
+    d.userData.poi = { label: l, until: 0, reveal: (M.label_reveal || [])[i] }; return d; });
+  if (M.peak && M.peak_m) { const pl = label('Đỉnh · ' + M.peak_m.toLocaleString('vi-VN') + ' m', null, '#BDFE2E'); pl.scale.set(17 / LW, 4.3 / LW, 1); pl.position.copy(V(M.peak.x - 1.5, M.peak.y, M.peak.z + 3)); pl.center.set(1, 0); g.add(pl); }
+  // 4) ảnh (lớp cá nhân, chỉ khi chủ bật): gom ảnh cùng chỗ (< 3 mm), ghim sau cao hơn ghim trước
+  const groups = []; PHOTOS.forEach(p => { const gr = groups.find(q => Math.hypot(q.x - p.at.x, q.y - p.at.y) < 3); if (gr) gr.items.push(p); else groups.push({ ...p.at, items: [p] }); });
+  const loader = new THREE.TextureLoader(), taps = [];
+  groups.forEach((gr, i) => { const a = V(gr.x, gr.y, gr.z), b = V(gr.x, gr.y, gr.z + 14 + i * 3);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.22 / LW, .22 / LW, a.distanceTo(b), 8), lime); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); m.renderOrder = 2; g.add(m);
+    const tx = loader.load(gr.items[0].thumb); tx.colorSpace = THREE.SRGBColorSpace;
+    const card = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, depthTest: false, toneMapped: false })); card.scale.set(12 / LW, 12 / LW, 1); card.center.set(.5, 0); card.position.copy(b); card.renderOrder = 6; card.userData.photo = gr.items[0].medium; g.add(card); taps.push(card); });
+  // 5) phát lại: chấm chạy theo ĐỘ DÀI THẬT dọc từng đoạn, hết đoạn thì NHẢY sang đoạn sau
+  //    (khe giữa hai đoạn rời không tính quãng) — cùng luật `ReplayPath` của app.
+  const cum = []; let acc = 0; segs.forEach(pts => { const row = []; pts.forEach((p, i) => { if (i) acc += p.distanceTo(pts[i - 1]); row.push(acc); }); cum.push(row); });
+  const total = acc;
+  function at(f) {
+    const target = Math.min(1, Math.max(0, f)) * total;
+    for (let s = 0; s < segs.length; s++) for (let i = 0; i < segs[s].length; i++) if (cum[s][i] >= target) {
+      if (i === 0) return { p: segs[s][0].clone(), sec: M.timeline?.[s]?.[0] };
+      const span = cum[s][i] - cum[s][i - 1], t = span > 0 ? (target - cum[s][i - 1]) / span : 1;
+      const tl = M.timeline?.[s]; return { p: segs[s][i - 1].clone().lerp(segs[s][i], t), sec: tl ? tl[i - 1] + (tl[i] - tl[i - 1]) * t : null };
+    }
+    const ls = segs[segs.length - 1]; return { p: ls[ls.length - 1].clone(), sec: M.timeline?.[segs.length - 1]?.slice(-1)[0] };
+  }
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(2.4 / LW, 20, 14), lime); dot.renderOrder = 4; dot.visible = false; g.add(dot);
+  const ring = new THREE.Mesh(new THREE.SphereGeometry(5 / LW, 20, 14), glow); ring.renderOrder = 4; ring.visible = false; g.add(ring);
+  const DUR = 24000, win = total > 0 ? (4 / LW) / total : 0;
+  const showPoi = (d, now) => { d.userData.poi.until = now + 2500; };
+  const fadePois = now => poiMarks.forEach(d => { const o = d.userData.poi, target = now < o.until ? 1 : 0; o.label.material.opacity += (target - o.label.material.opacity) * .15; });
+  return { taps: [...taps, ...poiMarks], showPoi, step(now) {
+    fadePois(now);
+    if (!playing) { dot.visible = ring.visible = false; return; }
+    const f = Math.min(1, (now - t0) / DUR), cur = at(f); dot.position.copy(cur.p); ring.position.copy(cur.p); dot.visible = ring.visible = true; ring.scale.setScalar(1 + .25 * Math.sin(now / 160));
+    poiMarks.forEach(d => { const r = d.userData.poi.reveal; if (typeof r === 'number' && Math.abs(r - f) < win) showPoi(d, now); });
+    $('clock').textContent = clockText(cur.sec ?? null, f * (M.distance_km || 0));
+    if (f >= 1) setPlaying(false);
+  } };
+}
+function setPlaying(on) { playing = on; t0 = performance.now(); $('play').classList.toggle('on', on); $('play').textContent = on ? 'Đang phát' : 'Phát lại'; $('clock').style.opacity = on ? 1 : 0; }
+
+// ---------- ảnh mốc ----------
+// Gói có `targets.mind` thì dùng; không thì biên dịch từ `strip.png` (giữ trong Cache
+// Storage theo đúng URL gói — gói bất biến nên khoá không bao giờ cũ).
+async function targetSrc() {
+  const pre = fileOf(BASE, 'targets.mind');
+  try { const r = await fetch(pre, { method: 'HEAD' }); if (r.ok) return pre; } catch { /* không có thì biên dịch */ }
+  const key = fileOf(BASE, 'strip.png') + '#mind';
+  const cache = 'caches' in window ? await caches.open('wt-model-mind').catch(() => null) : null;
+  const hit = cache && await cache.match(key);
+  if (hit) return URL.createObjectURL(await hit.blob());
+  hint('Đang chuẩn bị soi…');
+  await import('mindar-image');
+  const Compiler = window.MINDAR?.IMAGE?.Compiler;
+  if (!Compiler) throw new Error('MindAR: không có trình biên dịch ảnh mốc');
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = fileOf(BASE, 'strip.png'); await img.decode();
+  const c = new Compiler(); await c.compileImageTargets([img], p => hint(`Đang chuẩn bị soi… ${Math.round(p)}%`));
+  const blob = new Blob([c.exportData()]);
+  if (cache) cache.put(key, new Response(blob)).catch(e => console.warn('WayTrek: không giữ được ảnh mốc', e));
+  return URL.createObjectURL(blob);
+}
+
+// ---------- camera ----------
+let mind = null;
+async function startAR() {
+  const src = await targetSrc();
+  const { MindARThree } = await import('mindar-image-three');
+  mind = new MindARThree({ container: $('ar'), imageTargetSrc: src, uiLoading: 'no', uiScanning: 'no', uiError: 'yes', filterMinCF: .0001, filterBeta: .004, missTolerance: 8, warmupTolerance: 3 });
+  const { renderer, scene, camera } = mind; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const anchor = mind.addAnchor(0);
+  await document.fonts.ready;
+  const content = buildContent(anchor.group);
+  hint('Soi vào dải chữ trên đế');
+  anchor.onTargetFound = () => { $('hint').style.opacity = 0; };
+  anchor.onTargetLost = () => { $('hint').style.opacity = 1; };
+  bindTaps(renderer, camera, content);
+  await mind.start();
+  $('go').hidden = true; $('play').hidden = false;
+  renderer.setAnimationLoop(now => { content.step(now); renderer.render(scene, camera); });
+}
+function bindTaps(renderer, camera, content) {
+  const ray = new THREE.Raycaster();
+  renderer.domElement.addEventListener('pointerup', e => { const r = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+    const hit = ray.intersectObjects(content.taps)[0]; if (!hit) return; if (hit.object.userData.photo) viewer(hit.object.userData.photo); else content.showPoi(hit.object, performance.now()); });
+}
+
+// Xem trước không cần camera: cùng lớp vẽ, đặt trên núi ảo (#demo) — để soát gói.
+if (M && location.hash === '#demo') {
+  $('hint').style.opacity = 0; $('go').hidden = true; $('play').hidden = false;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; $('ar').appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2B2C2F);
+  const group = new THREE.Group(); scene.add(group);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(M.base.w / LW, M.base.d / LW, M.base.h / LW), new THREE.MeshLambertMaterial({ color: 0x151515 }));
+  base.position.copy(V(M.base.w / 2, M.base.d / 2, M.base.h / 2)); group.add(base);
+  const tl = new THREE.TextureLoader().load(fileOf(BASE, 'strip.png')); tl.colorSpace = THREE.SRGBColorSpace;
+  const led = new THREE.Mesh(new THREE.PlaneGeometry(1, (L.y1 - L.y0) / LW), new THREE.MeshBasicMaterial({ map: tl })); led.position.z = .0005; group.add(led);
+  await document.fonts.ready;
+  const content = buildContent(group);
+  ghostMesh.visible = true; $('ghost').classList.add('on');
+  const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .01, 20); camera.up.set(0, 0, 1);
+  camera.position.set(.05, -1.02, .95); camera.lookAt(-.16, .36, .14);
+  bindTaps(renderer, camera, content);
+  if (q.has('play')) { setPlaying(true); t0 = performance.now() - (+q.get('play') || 0); }
+  renderer.setAnimationLoop(now => { content.step(now); renderer.render(scene, camera); });
+}
+
+$('go').onclick = async () => {
+  $('go').textContent = 'Đang bật camera…'; $('go').disabled = true;
+  try { await startAR(); }
+  catch (e) { console.error('WayTrek soi mô hình:', e); hint('Không bật được camera. Kiểm tra quyền camera rồi thử lại.'); $('go').textContent = 'Bật camera'; $('go').disabled = false; }
+};
+$('play').onclick = () => setPlaying(!playing);
+$('ghost').onclick = () => { if (!ghostMesh) return; ghostMesh.visible = !ghostMesh.visible; $('ghost').classList.toggle('on', ghostMesh.visible); };
+$('close').onclick = async () => {
+  if (mind) { mind.renderer.setAnimationLoop(null); await mind.stop().catch(() => {}); }
+  if (document.referrer.startsWith(location.origin) && history.length > 1) history.back();
+  else location.href = CODE_RE.test(code) ? `/M/${code}` : '/';
+};
+</script>
+</body>
+</html>

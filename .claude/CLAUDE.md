@@ -22,6 +22,11 @@ mại); DNS `waytrek.site` do Cloudflare quản lý.
 - `public/.well-known/apple-app-site-association` + `assetlinks.json` quyết
   link nào mở thẳng app (Universal Link / App Link). Đổi đường dẫn ở đây là
   đổi hành vi app trên máy người dùng — đối chiếu với app trước.
+- `/M/<MÃ>` là trang mô hình núi in 3D (WayTrek spec/70 §11, QR in trên đế —
+  `src/model/`, chunk tải lười); gọi Edge Function `model-package` (khoá anon) rồi
+  đọc gói v1 trên Storage (bộ dựng `way_trek/scripts/trail_model/` là chủ định
+  dạng). Camera soi là trang TĨNH `public/ar/model.html` (three.js + MindAR từ
+  CDN, như `/J/TCN0509`) — trang chủ không kéo theo. Test: `npm run test:model`.
 - `/j/<mã>` là trang lời mời vào đoàn (`src/components/JoinPage.tsx`,
   `src/lib/invite.ts`); hình dạng link do app WayTrek quyết (`WayTrekWeb`,
   `InviteLink` trong `way_trek/lib`), trang này phải khớp.
@@ -102,7 +107,7 @@ mại); DNS `waytrek.site` do Cloudflare quản lý.
     tiêu đề ≤ 75 (test chặn). KHÔNG tự chuyển hướng theo `Accept-Language`: crawler không gửi nó và sẽ lập chỉ mục
     nhầm.
   · **Chưa dịch** (vẫn tiếng Việt): `/plan` (cả Edge Function `trip-plan` trả cảnh báo tiếng Việt),
-    `/t/<mã>` (theo dõi chuyến đi), `/j/<mã>` (lời mời đoàn), nội dung người dùng / đội ngũ nhập (tên
+    `/t/<mã>` (theo dõi chuyến đi), `/j/<mã>` (lời mời đoàn), `/M/<mã>` + `/ar/model.html` (mô hình in 3D), nội dung người dùng / đội ngũ nhập (tên
     cung, mô tả, truyện núi, điểm đánh dấu), trang pháp lý ở admin web, nhãn địa danh trên bản đồ.
   · Link cửa hàng theo ngôn ngữ (`storeUrlFor` / `playUrlFor` trong `shared/links.ts`): App Store của
     nước dùng ngôn ngữ đó (app phát hành ở 11 nước, xem CLAUDE.md của WayTrek) — đổi bảng ở

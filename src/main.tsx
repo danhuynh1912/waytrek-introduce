@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { JoinPage } from './components/JoinPage'
 import { inviteCodeFromPath, isInvitePath } from './lib/invite'
 import { PlannerAppLazy } from './plan/lazy'
+import { isModelPath, modelCodeFromPath } from './model/core'
+import { ModelPageLazy } from './model/lazy'
 import { isPlanPath } from './plan/ui/route'
 import { I18nProvider } from './i18n/provider'
 import { applyDocumentLocale } from './i18n/document'
@@ -29,6 +31,17 @@ async function start(): Promise<void> {
       <StrictMode>
         <Suspense fallback={null}>
           <PlannerAppLazy />
+        </Suspense>
+      </StrictMode>,
+    )
+    return
+  }
+  // /M/<mã>: mô hình núi in 3D (WayTrek spec/70 §11) — QR in trên đế. Chunk tải lười.
+  if (isModelPath(path)) {
+    root.render(
+      <StrictMode>
+        <Suspense fallback={null}>
+          <ModelPageLazy code={modelCodeFromPath(path)} />
         </Suspense>
       </StrictMode>,
     )
