@@ -1,0 +1,152 @@
+{
+ "kind": "price",
+ "note": "spec/73 §3.2 D8 — albumPriceOf (TS engine/price.ts + Dart app) = waytrek._shop_album_price. Deno: album/engine/cases_test.ts; SQL: tests/album_cases_test.sql.",
+ "cases": [
+  {
+   "name": "đúng base_pages ⇒ giá cuốn",
+   "catches": "tính thêm tiền khi chưa vượt",
+   "book": 300000,
+   "pages": 6,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 300000
+  },
+  {
+   "name": "ít hơn base ⇒ vẫn giá cuốn, không trừ",
+   "catches": "trừ tiền khi ít trang",
+   "book": 300000,
+   "pages": 4,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 300000
+  },
+  {
+   "name": "base + 2 trang ⇒ + 1 trang đôi",
+   "catches": "tính theo trang lẻ",
+   "book": 300000,
+   "pages": 8,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 320000
+  },
+  {
+   "name": "base + 4 ⇒ + 2 trang đôi",
+   "catches": "nhân sai số trang đôi",
+   "book": 250000,
+   "pages": 10,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 290000
+  },
+  {
+   "name": "số trang lẻ base + 1 ⇒ chia nguyên, chưa thêm",
+   "catches": "làm tròn lên ở hiện giá",
+   "book": 300000,
+   "pages": 7,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 300000
+  },
+  {
+   "name": "base + 3 ⇒ + 1 trang đôi (chia nguyên)",
+   "catches": "làm tròn lên ở hiện giá",
+   "book": 300000,
+   "pages": 9,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 320000
+  },
+  {
+   "name": "giá cuốn đã giảm: trang thêm không giảm",
+   "catches": "giảm giá ăn vào trang thêm (D8)",
+   "book": 199000,
+   "pages": 10,
+   "specs": {
+    "min_photos": 5,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "expect": 239000
+  },
+  {
+   "name": "thông số dạng chuỗi số vẫn đọc được",
+   "catches": "admin lưu specs kiểu chuỗi",
+   "book": 300000,
+   "pages": 8,
+   "specs": {
+    "base_pages": "6",
+    "extra_spread_price": "20000"
+   },
+   "expect": 320000
+  },
+  {
+   "name": "thiếu extra_spread_price ⇒ lỗi",
+   "catches": "hiện giá thiếu phần trang thêm",
+   "book": 300000,
+   "pages": 8,
+   "specs": {
+    "base_pages": 6
+   },
+   "expect": {
+    "error": "album_specs_missing"
+   }
+  },
+  {
+   "name": "extra_spread_price = 0 ⇒ lỗi",
+   "catches": "trang thêm miễn phí do cấu hình hỏng",
+   "book": 300000,
+   "pages": 8,
+   "specs": {
+    "base_pages": 6,
+    "extra_spread_price": 0
+   },
+   "expect": {
+    "error": "album_specs_missing"
+   }
+  },
+  {
+   "name": "thiếu base_pages ⇒ lỗi",
+   "catches": "không biết mốc tính thêm",
+   "book": 300000,
+   "pages": 8,
+   "specs": {
+    "extra_spread_price": 20000
+   },
+   "expect": {
+    "error": "album_specs_missing"
+   }
+  }
+ ]
+}

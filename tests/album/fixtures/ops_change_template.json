@@ -1,0 +1,808 @@
+{
+ "kind": "ops",
+ "note": "spec/73 §4 ops.ts — đổi kiểu trang (ảnh lấp ô mới THEO THỨ TỰ Ô của kiểu cũ, thừa về kho, khung cắt về mặc định {cx .5, cy .5, zoom 1}). Chạy qua TS (album/engine/cases_test.ts) và Dart (app). Hình học: layouts/v1.json. expect.spreads_at = trang đôi sau thao tác theo chỉ số; trang đôi khác phải giữ nguyên.",
+ "layout_version": 1,
+ "cases": [
+  {
+   "name": "lưới 4 ⇒ đôi: hai ô đầu theo thứ tự ô cũ (a,b), c,d về kho",
+   "catches": "mất ảnh / lấp theo thứ tự liệt kê thay vì thứ tự ô",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_page",
+    "spread_index": 1,
+    "side": "L",
+    "template": "pair"
+   },
+   "expect": {
+    "spreads_at": {
+     "1": {
+      "pages": [
+       "pair",
+       "pair"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_a",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_b",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       },
+       {
+        "slot": "R.a",
+        "photo": "s_e",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       },
+       {
+        "slot": "R.b",
+        "photo": "s_f"
+       }
+      ]
+     }
+    },
+    "returned": [
+     "s_c",
+     "s_d"
+    ]
+   }
+  },
+  {
+   "name": "đôi ⇒ lưới 4: ảnh vào a,b, ô c,d trống, không trả ảnh nào",
+   "catches": "thêm ảnh lạ / mất ảnh",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_page",
+    "spread_index": 1,
+    "side": "R",
+    "template": "grid4"
+   },
+   "expect": {
+    "spreads_at": {
+     "1": {
+      "pages": [
+       "grid4",
+       "grid4"
+      ],
+      "frames": [
+       {
+        "slot": "L.c",
+        "photo": "s_c"
+       },
+       {
+        "slot": "L.a",
+        "photo": "s_a"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_b"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_d"
+       },
+       {
+        "slot": "R.a",
+        "photo": "s_e",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       },
+       {
+        "slot": "R.b",
+        "photo": "s_f",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       }
+      ]
+     }
+    },
+    "returned": []
+   }
+  },
+  {
+   "name": "một ảnh lớn ⇒ ba ảnh: ảnh vào ô a; trang chương bên trái giữ nguyên",
+   "catches": "đổi nhầm trang bên kia / mất số chương",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_page",
+    "spread_index": 3,
+    "side": "R",
+    "template": "trio"
+   },
+   "expect": {
+    "spreads_at": {
+     "3": {
+      "pages": [
+       "chapter",
+       "trio"
+      ],
+      "chapter": 2,
+      "frames": [
+       {
+        "slot": "R.a",
+        "photo": "l_big",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       }
+      ]
+     }
+    },
+    "returned": []
+   }
+  },
+  {
+   "name": "cả trang đôi (6 ảnh) ⇒ tràn hai trang: ảnh đầu (L.a) lên, 5 ảnh về kho",
+   "catches": "tràn hai trang giữ nhiều ảnh / mất ảnh",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_spread",
+    "spread_index": 1,
+    "target": {
+     "spread": "pano"
+    }
+   },
+   "expect": {
+    "spreads_at": {
+     "1": {
+      "spread": "pano",
+      "frames": [
+       {
+        "slot": "S.a",
+        "photo": "s_a",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       }
+      ]
+     }
+    },
+    "returned": [
+     "s_b",
+     "s_c",
+     "s_d",
+     "s_e",
+     "s_f"
+    ]
+   }
+  },
+  {
+   "name": "tràn hai trang ⇒ [đôi, ảnh lớn]: ảnh vào L.a",
+   "catches": "mất ảnh khi rời trang tràn",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_spread",
+    "spread_index": 2,
+    "target": {
+     "pages": [
+      "pair",
+      "big"
+     ]
+    }
+   },
+   "expect": {
+    "spreads_at": {
+     "2": {
+      "pages": [
+       "pair",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "l_pano",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       }
+      ]
+     }
+    },
+    "returned": []
+   }
+  },
+  {
+   "name": "đổi trang cố định (bản đồ) ⇒ lỗi fixed_page",
+   "catches": "xoá mất trang bản đồ",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_page",
+    "spread_index": 0,
+    "side": "L",
+    "template": "grid4"
+   },
+   "expect": {
+    "error": "fixed_page"
+   }
+  },
+  {
+   "name": "đổi sang kiểu cố định ⇒ lỗi bad_template",
+   "catches": "biến trang ảnh thành trang bản đồ, mất ảnh im lặng",
+   "spreads": [
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "grid4",
+      "pair"
+     ],
+     "frames": [
+      {
+       "slot": "L.c",
+       "photo": "s_c"
+      },
+      {
+       "slot": "L.a",
+       "photo": "s_a"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_b"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_d"
+      },
+      {
+       "slot": "R.a",
+       "photo": "s_e",
+       "crop": {
+        "cx": 0.5,
+        "cy": 0.5,
+        "zoom": 1
+       }
+      },
+      {
+       "slot": "R.b",
+       "photo": "s_f"
+      }
+     ]
+    },
+    {
+     "spread": "pano",
+     "frames": [
+      {
+       "slot": "S.a",
+       "photo": "l_pano"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "chapter",
+      "big"
+     ],
+     "chapter": 2,
+     "frames": [
+      {
+       "slot": "R.a",
+       "photo": "l_big"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "op": {
+    "kind": "change_page",
+    "spread_index": 1,
+    "side": "L",
+    "template": "map"
+   },
+   "expect": {
+    "error": "bad_template"
+   }
+  },
+  {
+   "name": "ứng viên 1 ảnh: full, big, portrait (không có summit)",
+   "catches": "hiện kiểu trang đỉnh / quá 5 kiểu",
+   "spreads": [],
+   "op": {
+    "kind": "candidates",
+    "n": 1
+   },
+   "expect": {
+    "candidates": [
+     "full",
+     "big",
+     "portrait"
+    ]
+   }
+  },
+  {
+   "name": "ứng viên 2 ảnh: pair, stack2",
+   "catches": "thiếu kiểu",
+   "spreads": [],
+   "op": {
+    "kind": "candidates",
+    "n": 2
+   },
+   "expect": {
+    "candidates": [
+     "pair",
+     "stack2"
+    ]
+   }
+  },
+  {
+   "name": "ứng viên 4 ảnh: grid4",
+   "catches": "thiếu kiểu",
+   "spreads": [],
+   "op": {
+    "kind": "candidates",
+    "n": 4
+   },
+   "expect": {
+    "candidates": [
+     "grid4"
+    ]
+   }
+  }
+ ]
+}

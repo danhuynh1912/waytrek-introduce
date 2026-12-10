@@ -1,0 +1,7 @@
+/* Font của trang album = TTF của app (way_trek/assets/fonts, đổi sang woff2 — spec/73 §5.4):
+   màn sửa, xem trước và bản in đo chữ bằng CÙNG một bộ font. Tự host cùng miền vì bộ dựng
+   PDF chặn mạng ngoài Supabase Storage (Google Fonts không tới được). */
+@font-face { font-family: 'WT Chakra Petch'; font-weight: 600 700; font-display: block; src: url('/album/fonts/ChakraPetch-Bold-TabularDigits.woff2') format('woff2'); }
+@font-face { font-family: 'WT Inter Tight'; font-weight: 400; font-display: block; src: url('/album/fonts/InterTight-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'WT Inter Tight'; font-weight: 500; font-display: block; src: url('/album/fonts/InterTight-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'WT Inter Tight'; font-weight: 600; font-display: block; src: url('/album/fonts/InterTight-SemiBold.woff2') format('woff2'); }

@@ -16,5 +16,9 @@
   X-Robots-Tag: noindex
 /plan/*
   X-Robots-Tag: noindex
+/album
+  X-Robots-Tag: noindex
+/album/*
+  X-Robots-Tag: noindex
 /t/*
   X-Robots-Tag: noindex

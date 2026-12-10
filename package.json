@@ -11,12 +11,14 @@
     "preview": "vite preview",
     "test:site": "deno test --allow-read=. tests/site/",
     "test:i18n": "deno test --allow-read=. tests/i18n/",
-    "test:model": "deno test --allow-read=.,../way_trek/test/fixtures tests/model/"
+    "test:model": "deno test --allow-read=.,../way_trek/test/fixtures tests/model/",
+    "test:album": "deno test --allow-read=.,../supabase/album --allow-env tests/album/"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.110.7",
     "maplibre-gl": "5.24.0",
     "motion": "^13.2.0",
+    "qrcode-generator": "2.0.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

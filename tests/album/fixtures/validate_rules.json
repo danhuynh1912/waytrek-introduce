@@ -1,0 +1,2198 @@
+{
+ "kind": "validate",
+ "note": "spec/73 §3.5/§13 — bộ ca chung: chạy qua engine validate.ts (Deno: album/engine/cases_test.ts) VÀ waytrek._shop_album_validate (SQL: tests/album_cases_test.sql). Mỗi ca ghi lỗi nó bắt (catches). Bố cục ca = defaults.layout || patch − delete (+ pad: khoá `key` = unit lặp `count` lần, plus_one thêm một ký tự 'x').",
+ "defaults": {
+  "specs": {
+   "min_photos": 5,
+   "min_pages": 4,
+   "base_pages": 6,
+   "max_pages": 10,
+   "extra_spread_price": 20000
+  },
+  "pool": [
+   {
+    "key": "s_aaaa01",
+    "source": "snapshot",
+    "width": 720,
+    "height": 720,
+    "uploaded": true
+   },
+   {
+    "key": "s_aaaa02",
+    "source": "snapshot",
+    "width": 720,
+    "height": 720,
+    "uploaded": true
+   },
+   {
+    "key": "s_aaaa03",
+    "source": "snapshot",
+    "width": 720,
+    "height": 720,
+    "uploaded": true
+   },
+   {
+    "key": "s_aaaa04",
+    "source": "snapshot",
+    "width": 720,
+    "height": 720,
+    "uploaded": true
+   },
+   {
+    "key": "p_bbbb01",
+    "source": "post_photo",
+    "width": 1600,
+    "height": 1200,
+    "uploaded": true
+   },
+   {
+    "key": "l_cccc01",
+    "source": "library",
+    "width": 4000,
+    "height": 3000,
+    "uploaded": true
+   },
+   {
+    "key": "l_cccc02",
+    "source": "library",
+    "width": 3000,
+    "height": 4000,
+    "uploaded": false
+   },
+   {
+    "key": "s_frgn01",
+    "source": "snapshot",
+    "width": 720,
+    "height": 720,
+    "uploaded": true,
+    "foreign": true
+   },
+   {
+    "key": "p_dele01",
+    "source": "post_photo",
+    "width": 1600,
+    "height": 1200,
+    "uploaded": true,
+    "deleted": true
+   },
+   {
+    "key": "l_edge508",
+    "source": "library",
+    "width": 508,
+    "height": 508,
+    "uploaded": true
+   },
+   {
+    "key": "l_edge507",
+    "source": "library",
+    "width": 507,
+    "height": 508,
+    "uploaded": true
+   }
+  ],
+  "layout": {
+   "v": 1,
+   "layout_version": 1,
+   "tz": "Asia/Ho_Chi_Minh",
+   "cover": {
+    "style": "map",
+    "title": "KY QUAN SAN",
+    "line2": "MINH AN · 04–05.12.2026",
+    "line3": "3.046 m · 12,3 km"
+   },
+   "spreads": [
+    {
+     "pages": [
+      "grid4",
+      "big"
+     ],
+     "frames": [
+      {
+       "slot": "L.a",
+       "photo": "s_aaaa01"
+      },
+      {
+       "slot": "L.b",
+       "photo": "s_aaaa02"
+      },
+      {
+       "slot": "L.c",
+       "photo": "s_aaaa03"
+      },
+      {
+       "slot": "L.d",
+       "photo": "s_aaaa04"
+      },
+      {
+       "slot": "R.a",
+       "photo": "l_cccc01"
+      }
+     ]
+    },
+    {
+     "pages": [
+      "map",
+      "index"
+     ]
+    },
+    {
+     "pages": [
+      "profile",
+      "end"
+     ]
+    }
+   ],
+   "photos": {
+    "s_aaaa01": {
+     "caption": "cố lên",
+     "lowres_ack": false
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "hợp lệ: 4 snapshot ô lưới + 1 ảnh thư viện ô lớn, 6 trang",
+   "catches": "validate báo sai một bố cục đúng",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   }
+  },
+  {
+   "name": "4 ảnh khác nhau (một ảnh dùng hai ô) ⇒ min_photos",
+   "catches": "đếm ô thay vì đếm ảnh khác nhau (D10)",
+   "expect": {
+    "error": "bad_album:min_photos"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ảnh bài + ảnh thư viện đều tính vào ngưỡng 5",
+   "catches": "ảnh thư viện / ảnh bài không được đếm (D10)",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "p_bbbb01"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ảnh thư viện chưa tải xong ⇒ photo_not_uploaded:<key>",
+   "catches": "đơn trỏ tới file không có",
+   "expect": {
+    "error": "bad_album:photo_not_uploaded:l_cccc02"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc02"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "snapshot của người khác ⇒ photo_not_yours",
+   "catches": "in ảnh người khác (C7)",
+   "expect": {
+    "error": "bad_album:photo_not_yours"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_frgn01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ảnh bài đã xoá ⇒ photo_not_yours",
+   "catches": "in ảnh đã xoá",
+   "expect": {
+    "error": "bad_album:photo_not_yours"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "p_dele01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "khoá ảnh không có trong kho ⇒ photo_unknown",
+   "catches": "ảnh ngoài kho lọt vào đơn",
+   "expect": {
+    "error": "bad_album:photo_unknown"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "s_zzzz99"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "khung thiếu khoá ảnh ⇒ photo_unknown",
+   "catches": "khung rỗng làm hỏng bộ dựng",
+   "expect": {
+    "error": "bad_album:photo_unknown"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "snapshot 720 px ở ô lớn 156 mm (~117 dpi) ⇒ lowres:<key>",
+   "catches": "in mờ khi chưa xác nhận (C11)",
+   "expect": {
+    "error": "bad_album:lowres:s_aaaa04"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "s_aaaa04"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "cùng ảnh nhỏ nhưng lowres_ack = true ⇒ được",
+   "catches": "chặn cả khi người dùng đã chọn \"Vẫn dùng\"",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "s_aaaa04"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ],
+    "photos": {
+     "s_aaaa04": {
+      "caption": "",
+      "lowres_ack": true
+     }
+    }
+   }
+  },
+  {
+   "name": "ảnh lớn phóng 3,5× ở ô lớn (155 dpi) ⇒ được",
+   "catches": "tính dpi sai khi có zoom",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 3.5
+        }
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ảnh lớn phóng 3,7× ở ô lớn (147 dpi) ⇒ lowres",
+   "catches": "bỏ qua zoom khi tính dpi",
+   "expect": {
+    "error": "bad_album:lowres:l_cccc01"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 3.7
+        }
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "zoom < 1 coi như 1",
+   "catches": "zoom nhỏ hơn 1 làm ảnh 'nét hơn' giả",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 0.2
+        }
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "mép ngưỡng: 508 × 508 px ở ô lưới 86 × 84 mm = 150,04 dpi ⇒ được",
+   "catches": "công thức dpi lệch (min thay max, làm tròn)",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_edge508"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "mép ngưỡng: 507 × 508 px ở ô lưới 86 × 84 mm = 149,75 dpi ⇒ lowres",
+   "catches": "công thức dpi lệch (min thay max, làm tròn)",
+   "expect": {
+    "error": "bad_album:lowres:l_edge507"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_edge507"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "2 trang (< min_pages 4) ⇒ pages",
+   "catches": "đơn số trang không in được (D8)",
+   "expect": {
+    "error": "bad_album:pages"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "12 trang (> max_pages 10) ⇒ pages",
+   "catches": "đơn vượt trần trang",
+   "expect": {
+    "error": "bad_album:pages"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "10 trang (= max_pages) ⇒ được",
+   "catches": "chặn nhầm ở đúng mép trần",
+   "expect": {
+    "ok": true,
+    "pages": 10,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "specs thiếu min/max ⇒ pages",
+   "catches": "sản phẩm cấu hình hỏng vẫn đặt được",
+   "expect": {
+    "error": "bad_album:pages"
+   },
+   "specs": {
+    "min_photos": 5,
+    "base_pages": 6,
+    "extra_spread_price": 20000
+   }
+  },
+  {
+   "name": "min_photos theo specs (3) ⇒ 4 ảnh vẫn được",
+   "catches": "ngưỡng ảnh cứng 5 thay vì đọc specs",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 4
+   },
+   "specs": {
+    "min_photos": 3,
+    "min_pages": 4,
+    "base_pages": 6,
+    "max_pages": 10,
+    "extra_spread_price": 20000
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "kiểu trang không có ⇒ template",
+   "catches": "bộ dựng gặp kiểu lạ",
+   "expect": {
+    "error": "bad_album:template"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "bogus"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "trang đôi {} (không pages, không spread) ⇒ template",
+   "catches": "vị từ NULL cho trang đôi rỗng lọt qua",
+   "expect": {
+    "error": "bad_album:template"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "name": "spread: null ⇒ template",
+   "catches": "vị từ NULL cho spread null lọt qua",
+   "expect": {
+    "error": "bad_album:template"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "spread": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "trang đôi không phải object ⇒ template",
+   "catches": "phần tử lạ trong spreads",
+   "expect": {
+    "error": "bad_album:template"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     "spread"
+    ]
+   }
+  },
+  {
+   "name": "pages ba phần tử ⇒ template",
+   "catches": "trang đôi ba trang",
+   "expect": {
+    "error": "bad_album:template"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes",
+       "notes"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "thiếu spreads ⇒ spreads",
+   "catches": "thiếu khoá rơi xuống thành lỗi min_photos",
+   "expect": {
+    "error": "bad_album:spreads"
+   },
+   "delete": [
+    "spreads"
+   ]
+  },
+  {
+   "name": "tràn hai trang hợp lệ (ảnh 4000 px)",
+   "catches": "chặn nhầm trang tràn",
+   "expect": {
+    "ok": true,
+    "pages": 8,
+    "photos": 5
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "spread": "pano",
+      "frames": [
+       {
+        "slot": "S.a",
+        "photo": "l_cccc01",
+        "crop": {
+         "cx": 0.5,
+         "cy": 0.5,
+         "zoom": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ảnh bài 1600 px tràn hai trang (81 dpi) ⇒ lowres",
+   "catches": "ảnh nhỏ tràn 40 cm",
+   "expect": {
+    "error": "bad_album:lowres:p_bbbb01"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "spread": "pano",
+      "frames": [
+       {
+        "slot": "S.a",
+        "photo": "p_bbbb01"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ô S. trên trang đôi thường ⇒ slot",
+   "catches": "ô tràn trên trang thường",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "S.a",
+        "photo": "p_bbbb01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ô L. trên trang tràn ⇒ slot",
+   "catches": "ô trang trên trang tràn",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "spread": "pano",
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "trang tràn có cả pages ⇒ ô L. vẫn sai",
+   "catches": "nhánh pages đọc nhầm khi có spread",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "spread": "pano",
+      "pages": [
+       "grid4",
+       "grid4"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "p_bbbb01"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ô không có trong kiểu trang (L.e của lưới 4) ⇒ slot",
+   "catches": "ảnh vào ô không tồn tại",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "L.e",
+        "photo": "p_bbbb01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "hai khung cùng ô ⇒ slot",
+   "catches": "hai ảnh chồng một ô",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "L.a",
+        "photo": "p_bbbb01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "ô 'L.a.x' ⇒ slot",
+   "catches": "'L.a.x' đọc thành L.a ⇒ hai ảnh chồng một ô",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       },
+       {
+        "slot": "L.a.x",
+        "photo": "p_bbbb01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "khung trên trang cố định (bản đồ) ⇒ slot",
+   "catches": "ảnh đè lên trang bản đồ",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "notes"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "p_bbbb01"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "frames là object ⇒ slot",
+   "catches": "frames lạ làm vỡ hàm kiểm (lỗi cast thay vì bad_album)",
+   "expect": {
+    "error": "bad_album:slot"
+   },
+   "patch": {
+    "spreads": [
+     {
+      "pages": [
+       "grid4",
+       "big"
+      ],
+      "frames": [
+       {
+        "slot": "L.a",
+        "photo": "s_aaaa01"
+       },
+       {
+        "slot": "L.b",
+        "photo": "s_aaaa02"
+       },
+       {
+        "slot": "L.c",
+        "photo": "s_aaaa03"
+       },
+       {
+        "slot": "L.d",
+        "photo": "s_aaaa04"
+       },
+       {
+        "slot": "R.a",
+        "photo": "l_cccc01"
+       }
+      ]
+     },
+     {
+      "pages": [
+       "map",
+       "index"
+      ]
+     },
+     {
+      "pages": [
+       "profile",
+       "end"
+      ]
+     },
+     {
+      "pages": [
+       "notes",
+       "notes"
+      ],
+      "frames": {
+       "slot": "L.a"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "v = 2 ⇒ version",
+   "catches": "bố cục phiên bản lạ",
+   "expect": {
+    "error": "bad_album:version"
+   },
+   "patch": {
+    "v": 2
+   }
+  },
+  {
+   "name": "layout_version 9 ⇒ layout_version",
+   "catches": "hình học không có",
+   "expect": {
+    "error": "bad_album:layout_version"
+   },
+   "patch": {
+    "layout_version": 9
+   }
+  },
+  {
+   "name": "layout_version 'abc' ⇒ layout_version",
+   "catches": "chuỗi lạ làm vỡ hàm kiểm (lỗi cast)",
+   "expect": {
+    "error": "bad_album:layout_version"
+   },
+   "patch": {
+    "layout_version": "abc"
+   }
+  },
+  {
+   "name": "chú thích 61 ký tự ⇒ caption",
+   "catches": "chú thích tràn ô",
+   "expect": {
+    "error": "bad_album:caption"
+   },
+   "patch": {
+    "photos": {
+     "s_aaaa02": {
+      "caption": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   }
+  },
+  {
+   "name": "chú thích 60 ký tự có dấu ⇒ được",
+   "catches": "đếm byte thay vì ký tự (tiếng Việt)",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "photos": {
+     "s_aaaa02": {
+      "caption": "ầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầầ"
+     }
+    }
+   }
+  },
+  {
+   "name": "chú thích 31 emoji (62 đơn vị UTF-16) ⇒ được",
+   "catches": "đếm UTF-16 (JS .length) thay vì điểm mã như Postgres",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "patch": {
+    "photos": {
+     "s_aaaa02": {
+      "caption": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+     }
+    }
+   }
+  },
+  {
+   "name": "chú thích có xuống dòng ⇒ caption",
+   "catches": "ký tự điều khiển vào trang in",
+   "expect": {
+    "error": "bad_album:caption"
+   },
+   "patch": {
+    "photos": {
+     "s_aaaa02": {
+      "caption": "dòng 1\ndòng 2"
+     }
+    }
+   }
+  },
+  {
+   "name": "chú thích có tab ⇒ caption",
+   "catches": "ký tự điều khiển vào trang in",
+   "expect": {
+    "error": "bad_album:caption"
+   },
+   "patch": {
+    "photos": {
+     "l_xxxx77": {
+      "caption": "a\tb"
+     }
+    }
+   }
+  },
+  {
+   "name": "tiêu đề bìa 41 ký tự ⇒ title",
+   "catches": "chữ bìa tràn",
+   "expect": {
+    "error": "bad_album:title"
+   },
+   "patch": {
+    "cover": {
+     "title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "dòng 3 bìa có ký tự điều khiển ⇒ title",
+   "catches": "ký tự điều khiển lên bìa",
+   "expect": {
+    "error": "bad_album:title"
+   },
+   "patch": {
+    "cover": {
+     "title": "X",
+     "line3": "a\u0007b"
+    }
+   }
+  },
+  {
+   "name": "photos là mảng ⇒ photos",
+   "catches": "photos lạ làm vỡ hàm kiểm",
+   "expect": {
+    "error": "bad_album:photos"
+   },
+   "patch": {
+    "photos": []
+   }
+  },
+  {
+   "name": "bố cục đúng trần 262 144 ký tự (jsonb::text) ⇒ được",
+   "catches": "engine đo cỡ khác Postgres (thứ tự khoá, ', ', thoát chuỗi, điểm mã)",
+   "expect": {
+    "ok": true,
+    "pages": 6,
+    "photos": 5
+   },
+   "pad": {
+    "key": "zz_pad",
+    "unit": "ầ\"",
+    "count": 87195,
+    "tail": "x"
+   }
+  },
+  {
+   "name": "bố cục 262 145 ký tự ⇒ layout_size",
+   "catches": "bố cục quá trần lọt qua",
+   "expect": {
+    "error": "bad_album:layout_size"
+   },
+   "pad": {
+    "key": "zz_pad",
+    "unit": "ầ\"",
+    "count": 87195,
+    "plus_one": true,
+    "tail": "x"
+   }
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "note": "spec/73 §3.3 — hình học trang album. NGUỒN DUY NHẤT: migration seed nguyên văn file này vào shop_album_layouts. KHÔNG sửa một version đã seed — đổi gì cũng là v2.json mới. Toạ độ mm; trang 200 × 200; trang đôi 400 × 200 (trang trái x 0–200, phải 200–400).",
+  "page_mm": [200, 200],
+  "bleed_mm": 3,
+  "safe_mm": 8,
+  "min_dpi": 150,
+  "spine_mm": { "note": "chốt theo khuôn xưởng sau P0", "per_20_pages": 6, "per_extra_spread": 0.25 },
+  "pages": {
+    "full": {
+      "label": { "vi": "Tràn trang", "en": "Full bleed" },
+      "photos": [ { "slot": "a", "x": 0, "y": 0, "w": 200, "h": 200, "bleed": true } ],
+      "texts": [ { "slot": "cap", "x": 12, "y": 168, "w": 176, "h": 24, "style": "caption_over" } ]
+    },
+    "big": {
+      "label": { "vi": "Một ảnh lớn", "en": "One large" },
+      "photos": [ { "slot": "a", "x": 22, "y": 16, "w": 156, "h": 140 } ],
+      "texts": [ { "slot": "cap", "x": 22, "y": 160, "w": 156, "h": 24, "style": "caption_big" } ]
+    },
+    "portrait": {
+      "label": { "vi": "Ảnh dọc", "en": "Portrait" },
+      "photos": [ { "slot": "a", "x": 40, "y": 14, "w": 120, "h": 168 } ],
+      "texts": []
+    },
+    "pair": {
+      "label": { "vi": "Hai ảnh", "en": "Two photos" },
+      "photos": [
+        { "slot": "a", "x": 14, "y": 56, "w": 84, "h": 84 },
+        { "slot": "b", "x": 102, "y": 56, "w": 84, "h": 84 }
+      ],
+      "texts": [ { "slot": "head", "x": 14, "y": 20, "w": 172, "h": 28, "style": "heading" } ]
+    },
+    "stack2": {
+      "label": { "vi": "Hai ảnh ngang", "en": "Two landscape" },
+      "photos": [
+        { "slot": "a", "x": 12, "y": 16, "w": 176, "h": 84 },
+        { "slot": "b", "x": 12, "y": 104, "w": 176, "h": 84 }
+      ],
+      "texts": []
+    },
+    "trio": {
+      "label": { "vi": "Một ngang, hai vuông", "en": "One wide, two square" },
+      "photos": [
+        { "slot": "a", "x": 12, "y": 16, "w": 176, "h": 92 },
+        { "slot": "b", "x": 12, "y": 112, "w": 86, "h": 70 },
+        { "slot": "c", "x": 102, "y": 112, "w": 86, "h": 70 }
+      ],
+      "texts": []
+    },
+    "grid4": {
+      "label": { "vi": "Lưới bốn", "en": "Grid of four" },
+      "photos": [
+        { "slot": "a", "x": 12, "y": 16, "w": 86, "h": 84 },
+        { "slot": "b", "x": 102, "y": 16, "w": 86, "h": 84 },
+        { "slot": "c", "x": 12, "y": 104, "w": 86, "h": 84 },
+        { "slot": "d", "x": 102, "y": 104, "w": 86, "h": 84 }
+      ],
+      "texts": []
+    },
+    "map": {
+      "label": { "vi": "Bản đồ", "en": "Map" },
+      "fixed": true,
+      "photos": [],
+      "texts": [],
+      "map": { "x": 0, "y": 0, "w": 200, "h": 200, "bleed": true, "pins": true }
+    },
+    "index": {
+      "label": { "vi": "Mục lục ảnh", "en": "Photo index" },
+      "fixed": true,
+      "photos": [],
+      "texts": [ { "slot": "title", "x": 14, "y": 20, "w": 172, "h": 34, "style": "title" } ]
+    },
+    "chapter": {
+      "label": { "vi": "Mở chương", "en": "Chapter" },
+      "fixed": true,
+      "photos": [],
+      "texts": [ { "slot": "note", "x": 14, "y": 76, "w": 172, "h": 20, "style": "body" } ],
+      "map": { "x": 14, "y": 112, "w": 172, "h": 70, "pins": "chapter" }
+    },
+    "summit": {
+      "label": { "vi": "Lên đỉnh", "en": "Summit" },
+      "photos": [ { "slot": "a", "x": 30, "y": 14, "w": 120, "h": 172 } ],
+      "texts": [],
+      "stamp": { "cx": 150, "cy": 34, "r": 15 }
+    },
+    "summit_stats": {
+      "label": { "vi": "Số đo lên đỉnh", "en": "Summit stats" },
+      "fixed": true,
+      "photos": [],
+      "texts": []
+    },
+    "profile": {
+      "label": { "vi": "Hồ sơ độ cao", "en": "Elevation profile" },
+      "fixed": true,
+      "photos": [],
+      "texts": [],
+      "profile": { "x": 14, "y": 98, "w": 172, "h": 58, "thumbs": 8 }
+    },
+    "end": {
+      "label": { "vi": "Trang cuối", "en": "Closing page" },
+      "fixed": true,
+      "photos": [],
+      "texts": []
+    },
+    "notes": {
+      "label": { "vi": "Ghi chú", "en": "Notes" },
+      "fixed": true,
+      "photos": [],
+      "texts": []
+    }
+  },
+  "spreads": {
+    "pano": {
+      "label": { "vi": "Tràn hai trang", "en": "Across both pages" },
+      "photos": [ { "slot": "a", "x": 0, "y": 0, "w": 400, "h": 200, "bleed": true } ],
+      "texts": [ { "slot": "cap", "x": 12, "y": 168, "w": 376, "h": 24, "style": "caption_over" } ]
+    }
+  },
+  "cover": {
+    "front": { "map": { "x": 0, "y": 0, "w": 200, "h": 148 }, "texts": ["title", "line2", "line3"], "title_max": 40 },
+    "back": { "texts": ["quote"] },
+    "spine": { "texts": ["spine"] }
+  },
+  "limits": { "caption_max": 60, "title_max": 40, "layout_max_bytes": 262144 }
+}

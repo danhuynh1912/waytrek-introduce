@@ -4,6 +4,8 @@ import { JoinPage } from './components/JoinPage'
 import { inviteCodeFromPath, isInvitePath } from './lib/invite'
 import { PlannerAppLazy } from './plan/lazy'
 import { isModelPath, modelCodeFromPath } from './model/core'
+import { isAlbumPath, parseAlbumPath } from './album/core/route'
+import { AlbumAppLazy, AlbumPrintLazy } from './album/lazy'
 import { ModelPageLazy } from './model/lazy'
 import { isPlanPath } from './plan/ui/route'
 import { I18nProvider } from './i18n/provider'
@@ -31,6 +33,19 @@ async function start(): Promise<void> {
       <StrictMode>
         <Suspense fallback={null}>
           <PlannerAppLazy />
+        </Suspense>
+      </StrictMode>,
+    )
+    return
+  }
+  // /album…: album ảnh chuyến đi (WayTrek spec/73) — chunk tải lười. /album/print là
+  // trang in của bộ dựng PDF: chunk riêng, không kéo supabase-js.
+  if (isAlbumPath(path)) {
+    const Page = parseAlbumPath(path).kind === 'print' ? AlbumPrintLazy : AlbumAppLazy
+    root.render(
+      <StrictMode>
+        <Suspense fallback={null}>
+          <Page />
         </Suspense>
       </StrictMode>,
     )
