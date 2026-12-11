@@ -100,7 +100,11 @@
 .st-foot nav a { color: var(--text-muted); transition: color 0.2s var(--ease-inout); }
 .st-foot nav a:hover { color: var(--text); }
 .st-foot h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-hint); }
-.st-foot-base { margin-top: 44px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-hint); }
+.st-foot-legal { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-style: normal; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.st-foot-legal strong { color: var(--text); font-weight: 600; }
+.st-foot-legal a { color: var(--text-muted); transition: color 0.2s var(--ease-inout); }
+.st-foot-legal a:hover { color: var(--text); }
+.st-foot-base { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-hint); }
 
 /* ---------- Bộ chọn ngôn ngữ ----------
    <select> thật: dáng nút tròn ở đầu trang (select trong suốt phủ lên quả địa cầu),

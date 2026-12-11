@@ -1,12 +1,12 @@
 // Đầu trang + chân trang của waytrek.site (trang chủ, khám phá, trang cung).
 // /plan có thanh riêng vì nó là ứng dụng toàn màn.
-
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { ThemeMode } from '@/hooks/useTheme'
 import { DELETE_ACCOUNT_URL, PRIVACY_URL, TERMS_URL, playUrlFor, storeUrlFor } from '@/shared/links'
 import { Wordmark } from '@/shared/Wordmark'
 import { useI18n } from '../../i18n/context'
 import { fill } from '../../i18n/text'
+import { COMPANY } from '../company'
 import type { SiteRoute } from '../core/routes'
 import { LanguageSwitch } from './LanguageSwitch'
 import { Link } from './Link'
@@ -87,6 +87,12 @@ export function SiteFooter() {
           <a href={DELETE_ACCOUNT_URL} target="_blank" rel="noopener">{m.chrome.deleteAccount}</a>
         </nav>
       </div>
+      <address className="st-wrap st-foot-legal">
+        <strong>{COMPANY.name}</strong>
+        <span>{m.chrome.companyRegNo}: {COMPANY.regNo}</span>
+        <span>{COMPANY.address}</span>
+        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+      </address>
       <div className="st-wrap st-foot-base">
         <span>{fill(m.chrome.copyright, { year: new Date().getFullYear() })}</span>
         <LanguageSwitch variant="field" />

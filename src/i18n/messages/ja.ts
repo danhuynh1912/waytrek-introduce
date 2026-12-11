@@ -51,6 +51,7 @@ const ja: Messages = {
     privacy: 'プライバシー',
     terms: '利用規約',
     deleteAccount: 'アカウント削除',
+    companyRegNo: '事業者登録番号',
     copyright: '© {year} WayTrek. 地図データ © OpenStreetMap.',
   },
   home: {

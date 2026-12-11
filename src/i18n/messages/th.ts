@@ -51,6 +51,7 @@ const th: Messages = {
     privacy: 'นโยบายความเป็นส่วนตัว',
     terms: 'ข้อกำหนดการใช้งาน',
     deleteAccount: 'ลบบัญชี',
+    companyRegNo: 'เลขทะเบียนนิติบุคคล',
     copyright: '© {year} WayTrek ข้อมูลแผนที่ © OpenStreetMap',
   },
   home: {

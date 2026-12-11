@@ -51,6 +51,7 @@ const en: Messages = {
     privacy: 'Privacy',
     terms: 'Terms',
     deleteAccount: 'Delete account',
+    companyRegNo: 'Business reg. no.',
     copyright: '© {year} WayTrek. Map data © OpenStreetMap.',
   },
   home: {

@@ -51,6 +51,7 @@ const my: Messages = {
     privacy: 'ကိုယ်ရေးအချက်အလက်မူဝါဒ',
     terms: 'အသုံးပြုမှုစည်းမျဉ်း',
     deleteAccount: 'အကောင့်ဖျက်ရန်',
+    companyRegNo: 'လုပ်ငန်းမှတ်ပုံတင်အမှတ်',
     copyright: '© {year} WayTrek။ မြေပုံဒေတာ © OpenStreetMap။',
   },
   home: {

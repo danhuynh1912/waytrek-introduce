@@ -51,6 +51,7 @@ const lo: Messages = {
     privacy: 'ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ',
     terms: 'ເງື່ອນໄຂການນຳໃຊ້',
     deleteAccount: 'ລຶບບັນຊີ',
+    companyRegNo: 'ເລກທະບຽນວິສາຫະກິດ',
     copyright: '© {year} WayTrek. ຂໍ້ມູນແຜນທີ່ © OpenStreetMap.',
   },
   home: {

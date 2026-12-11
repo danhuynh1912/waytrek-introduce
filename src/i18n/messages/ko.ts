@@ -51,6 +51,7 @@ const ko: Messages = {
     privacy: '개인정보 처리방침',
     terms: '이용약관',
     deleteAccount: '계정 삭제',
+    companyRegNo: '사업자 등록번호',
     copyright: '© {year} WayTrek. 지도 데이터 © OpenStreetMap.',
   },
   home: {

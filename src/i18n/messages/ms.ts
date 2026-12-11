@@ -51,6 +51,7 @@ const ms: Messages = {
     privacy: 'Dasar privasi',
     terms: 'Terma perkhidmatan',
     deleteAccount: 'Padam akaun',
+    companyRegNo: 'No. pendaftaran perniagaan',
     copyright: '© {year} WayTrek. Data peta © OpenStreetMap.',
   },
   home: {

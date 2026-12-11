@@ -51,6 +51,7 @@ const id: Messages = {
     privacy: 'Kebijakan privasi',
     terms: 'Ketentuan layanan',
     deleteAccount: 'Hapus akun',
+    companyRegNo: 'No. registrasi usaha',
     copyright: '© {year} WayTrek. Data peta © OpenStreetMap.',
   },
   home: {

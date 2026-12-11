@@ -50,6 +50,7 @@ const zh: Messages = {
     privacy: '隐私政策',
     terms: '服务条款',
     deleteAccount: '删除账号',
+    companyRegNo: '企业登记号',
     copyright: '© {year} WayTrek。地图数据 © OpenStreetMap。',
   },
   home: {

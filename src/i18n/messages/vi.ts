@@ -60,6 +60,7 @@ export const vi = {
     privacy: 'Quyền riêng tư',
     terms: 'Điều khoản',
     deleteAccount: 'Xoá tài khoản',
+    companyRegNo: 'Mã số doanh nghiệp',
     copyright: '© {year} WayTrek. Dữ liệu bản đồ © OpenStreetMap.',
   },
   home: {
