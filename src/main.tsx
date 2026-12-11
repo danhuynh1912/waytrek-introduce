@@ -1,6 +1,8 @@
 import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { JoinPage } from './components/JoinPage'
+import { PostPage } from './components/PostPage'
+import { isPostPath, postIdFromPath } from './lib/post'
 import { inviteCodeFromPath, isInvitePath } from './lib/invite'
 import { PlannerAppLazy } from './plan/lazy'
 import { isModelPath, modelCodeFromPath } from './model/core'
@@ -58,6 +60,15 @@ async function start(): Promise<void> {
         <Suspense fallback={null}>
           <ModelPageLazy code={modelCodeFromPath(path)} />
         </Suspense>
+      </StrictMode>,
+    )
+    return
+  }
+  // /p/<id>: link chia sẻ bài viết (WayTrek spec/37 §6) — trang nhẹ như lời mời.
+  if (isPostPath(path)) {
+    root.render(
+      <StrictMode>
+        <PostPage id={postIdFromPath(path)} />
       </StrictMode>,
     )
     return

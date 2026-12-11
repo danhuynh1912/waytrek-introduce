@@ -6,9 +6,10 @@
         "appIDs": ["S87D3AM8U5.com.trek.wayTrekApp"],
         "appID": "S87D3AM8U5.com.trek.wayTrekApp",
         "components": [
-          { "/": "/j/*", "comment": "Lời mời vào đoàn trek (WayTrek spec/32)" }
+          { "/": "/j/*", "comment": "Lời mời vào đoàn trek (WayTrek spec/32)" },
+          { "/": "/p/*", "comment": "Bài viết chia sẻ ra ngoài (WayTrek spec/37)" }
         ],
-        "paths": ["/j/*"]
+        "paths": ["/j/*", "/p/*"]
       }
     ]
   }

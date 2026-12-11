@@ -22,3 +22,5 @@
   X-Robots-Tag: noindex
 /t/*
   X-Robots-Tag: noindex
+/p/*
+  X-Robots-Tag: noindex

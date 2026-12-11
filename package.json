@@ -12,6 +12,7 @@
     "test:site": "deno test --allow-read=. tests/site/",
     "test:i18n": "deno test --allow-read=. tests/i18n/",
     "test:model": "deno test --allow-read=.,../way_trek/test/fixtures tests/model/",
+    "test:post": "deno test --allow-read=. tests/post/",
     "test:album": "deno test --allow-read=.,../supabase/album --allow-env tests/album/"
   },
   "dependencies": {
